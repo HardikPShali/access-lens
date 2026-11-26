@@ -16,6 +16,7 @@ Access control is usually spread across policy files, database rows and tribal k
 - **Policies** – severity summary, findings with one-click fixes, guardrail toggles, an effective-access overview and export of a compiled, versioned policy JSON.
 - **Audit log** – every change is recorded; filter by category, actor or text, grouped by day, exportable as CSV.
 - **Settings** – workspace identity, company domain, approval policy, stale-key window, "acting as" admin switch, API key create/rotate/revoke, backup export/import (validated) and demo reset.
+- **Explain in plain English (AI)** – on any role, "Explain role" sends its permissions (including unsaved drafts), the draft diff, guardrail findings and member counts to a language model, which streams back what the role can do, why each risk matters and the smallest fix. No names or emails leave the browser.
 - **⌘K command palette**, hash-based navigation, mobile tab bar, keyboard focus styles and reduced-motion support.
 
 ## Engineering decisions
@@ -25,6 +26,25 @@ Access control is usually spread across policy files, database rows and tribal k
 - Findings are derived from state rather than stored, so they can never drift from the permissions they describe.
 - The app renders client-side only after mount, which avoids hydration mismatches with browser-stored data.
 - Radix primitives (Checkbox, Dialog, Switch) and cmdk provide accessible controls.
+
+## AI explanation: how it works
+
+- `lib/ai/explain.ts` builds the request from the same engine the UI uses: grants per resource with sensitivity, resources with no access, the draft diff and the live guardrail findings. Members are sent only as counts (total, external, suspended), never names or emails. It is pure TypeScript and unit-tested, including the streaming parser.
+- The prompt is written for a non-technical reader such as a manager or auditor, forbids invented risks, and asks for the smallest permission change that removes the most serious finding.
+- `worker/ai.ts` exposes `POST /api/ai/explain` on the Cloudflare Worker. It validates and size-limits the request, calls an OpenAI-compatible Chat Completions endpoint with `stream: true`, and re-streams only the text. The API key never reaches the browser.
+- Free by default: it uses Google's free Gemini API tier through its OpenAI-compatible endpoint. Set `AI_BASE_URL` to switch to OpenAI, Azure OpenAI or Groq.
+
+### Configure (free)
+
+1. Create a free Gemini API key in Google AI Studio (https://aistudio.google.com/apikey).
+2. Add it to the Worker:
+
+```bash
+npx wrangler secret put AI_API_KEY
+# optional: AI_MODEL (default gemini-flash-latest), AI_BASE_URL, AI_API_VERSION (Azure)
+```
+
+For local development put `AI_API_KEY=...` in a `.dev.vars` file (git-ignored).
 
 ## Run locally
 

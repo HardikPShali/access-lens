@@ -214,3 +214,13 @@ input,select,textarea{color:var(--ink)}
 .matrix-tools{flex-direction:column;align-items:flex-start;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.ai-explain{border-top:1px solid var(--line);padding:22px 0 4px;margin-top:22px}
+.ai-explain-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
+.ai-explain-head h3{margin:0;font-size:14px;display:flex;align-items:center;gap:8px}.ai-explain-head h3 svg{width:16px;color:var(--purple)}
+.ai-explain-head p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.55;max-width:560px}
+.ai-explain-actions{display:flex;gap:8px;flex:none}.ai-explain-actions svg{width:14px}
+.ai-output{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.7;background:var(--paper);border:1px solid var(--line);padding:16px;margin:16px 0 0;color:var(--ink)}
+.ai-error{color:var(--red);font-size:13px;margin:14px 0 0}
+.caret{color:var(--purple);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.caret{animation:none}}
+@media(max-width:700px){.ai-explain-head{flex-direction:column}}

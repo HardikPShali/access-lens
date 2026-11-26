@@ -13,6 +13,7 @@ import {
 } from "@/lib/access/engine";
 import { ACTIONS, type Action, type PermissionSet, type Role } from "@/lib/access/types";
 import { Avatar, RoleFormModal, roleIdFor, SeverityBadge, timeAgo, type View } from "./shared";
+import { AiExplain } from "./AiExplain";
 import { useAccess } from "./store";
 
 export type Drafts = Record<string, PermissionSet>;
@@ -195,6 +196,7 @@ export function RolesView({ selectedRoleId, onSelectRole, drafts, setDrafts, nav
         </div>
 
         <Simulator draftRoleId={dirty ? role.id : undefined} draft={permissions} />
+        <AiExplain key={role.id} role={role} permissions={permissions} isDraft={dirty} />
       </section>
 
       <aside className="context">
